@@ -23,24 +23,26 @@ Here is the floorplan after place and route
 
 <img width="837" alt="Screenshot 2025-05-27 at 12 58 31 PM" src="https://github.com/user-attachments/assets/ac5b479d-9446-4719-8e48-7279b5fd3dcd" />
 
-Setup timing is clean, all paths are passing
+Setup timing is clean, all paths are passing. It is also clean in the slow-slow corner.
 
 ### Hold
 
 <img width="840" alt="Screenshot 2025-05-27 at 1 09 04 PM" src="https://github.com/user-attachments/assets/902dfe83-6a91-485a-9762-d507b6ff078d" />
 
-There is one path violating hold timing with -42810 ps of negative slack. 
-
-It seems to be within the clock divider in the prci domain
+There is one path violating hold timing with -42810 ps of negative slack. This is the only failing path in the fast-fast corner.
 
 <img width="688" alt="Screenshot 2025-05-27 at 1 17 50 PM" src="https://github.com/user-attachments/assets/da9843dc-f1fc-40ee-8709-4adce599a1af" />
 
 
 <img width="487" alt="Screenshot 2025-05-27 at 1 12 27 PM" src="https://github.com/user-attachments/assets/02a9a334-56b3-49bc-b3f0-2133cb6e6470" />
 
+It appears to be a documented issue. Since it is a PoR path it can be safely disregarded 
+
 
 
 ## Power
+
+From the power reports, the total power consumed by the design is 
 
 
 
