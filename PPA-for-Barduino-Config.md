@@ -43,9 +43,16 @@ It appears to be a documented issue. Since it is a PoR path it can be safely dis
 ## Power
 
 From the power reports, the total power consumed by the design is 68.48 mW. 
+
 Here is the breakdown:
 
-
+Total Power
+-----------------------------------------------------------------------------------------
+Total Internal Power:       32.14206584 	   46.9334%
+Total Switching Power:      36.23745129 	   52.9134%
+Total Leakage Power:         0.10487663 	    0.1531%
+Total Power:                68.48439376
+-----------------------------------------------------------------------------------------
 
 
 
