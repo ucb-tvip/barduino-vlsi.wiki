@@ -42,7 +42,10 @@ It appears to be a documented issue. Since it is a PoR path it can be safely dis
 
 ## Power
 
-From the power reports, the total power consumed by the design is 
+From the power reports, the total power consumed by the design is 68.48 mW. 
+Here is the breakdown:
+
+
 
 
 
