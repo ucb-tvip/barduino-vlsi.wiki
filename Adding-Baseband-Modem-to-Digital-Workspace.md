@@ -94,7 +94,7 @@ new baseband.WithBasebandModem() ++
 
 6. Add these lines to your ChipTop
 ``` scala
-// Tie off inside module body (safe & idiomatic way)
+// Tie off inside module body 
   InModuleBody {
     system.bm_ios.foreach { io =>
       val a = io.getWrappedValue
