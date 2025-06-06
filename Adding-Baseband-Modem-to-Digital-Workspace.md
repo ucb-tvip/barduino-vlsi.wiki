@@ -5,9 +5,9 @@ Here are the steps to adding the baseband modem to the digital workspace.
 
 <img width="217" alt="Screenshot 2025-06-06 at 2 28 00 PM" src="https://github.com/user-attachments/assets/c973878f-4d1e-4340-8d67-ba45cae17d41" />
 
-2. Add WithBasebandModemPunchthrough class to IObinders.scala
 
-
+2. Add `WithBasebandModemPunchthrough` class to `IObinders.scala`
+```scala
 import baseband.{CanHavePeripheryBasebandModem, BasebandModemAnalogIO, BasebandModemIntraIO, BasebandModemParams}
 class WithBasebandModemPunchthrough(params: BasebandModemParams = BasebandModemParams()) extends OverrideIOBinder({
   (system: CanHavePeripheryBasebandModem) => {
@@ -24,20 +24,14 @@ class WithBasebandModemPunchthrough(params: BasebandModemParams = BasebandModemP
     val (bmPorts, cells) = system.bm_ios.map { a =>
       val io = IO(new BasebandModemIntraIO(params)).suggestName("bm_block")
 
-
       // Tie off the IO *in ChipTop*, so elaboration passes
-       io.lo_div8_clock := false.B
-       io.data.rx.i.data := 0.U
-       io.data.rx.q.data := 0.U
-       io.data.rx.i.valid := false.B
-       io.data.rx.q.valid := false.B
-       io.tuning.trim.g1 := 0.U
+      io.lo_div8_clock := false.B
+      io.data.rx.i.data := 0.U
+      io.data.rx.q.data := 0.U
+      io.data.rx.i.valid := false.B
+      io.data.rx.q.valid := false.B
+      io.tuning.trim.g1 := 0.U
 
-
-      // Optional bump wiring (if needed)
-      // val (_, bbRxIO) = IOCell.generateIOFromSignal(a.bump.offChipMode.rx, "io_baseband_offChipMode_rx")
-      // val (_, bbTxIO) = IOCell.generateIOFromSignal(a.bump.offChipMode.tx, "io_baseband_offChipMode_tx")
-      // val bumpCells = bbRxIO ++ bbTxIO
 
       a.intra.lo_div8_clock := io.lo_div8_clock
       a.intra.data.rx.i.data := io.data.rx.i.data
@@ -54,5 +48,72 @@ class WithBasebandModemPunchthrough(params: BasebandModemParams = BasebandModemP
     (bmPorts ++ clockPort, cells)
   }
 })
+```
 
+3. Add `WithBasebandModemTiedOff` to `HarnessBinders.scala`
+
+
+```scala
+import baseband.{CanHavePeripheryBasebandModem, BasebandModemAnalogIO}
+
+class WithBasebandModemTiedOff extends HarnessBinder({
+  // (system: CanHavePeripheryBasebandModem, th: HasHarnessSignalReferences, ports: Seq[Data]) => {
+    case (th: HasHarnessInstantiators, port: BasebandModemAnalogPort, chipId: Int) => {
+
+    val lo_div8ClockFreqMHz: Double = 600.0
+    val lo_div8ClkBundle = th.harnessClockInstantiator.requestClockMHz("lo_div8ClkBundle", lo_div8ClockFreqMHz)
+
+    port.io.lo_div8_clock := lo_div8ClkBundle.asBool
+
+    port.io.data.rx.i.data := 0.U
+    port.io.data.rx.q.data := 0.U
+    port.io.data.rx.i.valid := 0.U
+    port.io.data.rx.q.valid := 0.U
+    port.io.tuning.trim.g1 := 0.U
+
+  }
+})
+
+```
+
+4. Add `BasebandModemAnalogPort` to `Ports.scala`
+``` scala
+import baseband.{BasebandModemAnalogIO, BasebandModemIntraIO, BasebandModemParams}
+case class BasebandModemAnalogPort  (val getIO: () => BasebandModemIntraIO)
+    extends Port[BasebandModemIntraIO]
+
+```
+
+5. Add these lines to your Config
+``` scala
+
+new baseband.WithBasebandModem() ++
+  new chipyard.iobinders.WithBasebandModemPunchthrough() ++
+  new chipyard.harness.WithBasebandModemTiedOff ++
+```
+
+6. Add these lines to your ChipTop
+``` scala
+// Tie off inside module body (safe & idiomatic way)
+  InModuleBody {
+    system.bm_ios.foreach { io =>
+      val a = io.getWrappedValue
+      a.intra.lo_div8_clock := false.B
+      a.intra.data.rx.i.data := 0.U
+      a.intra.data.rx.q.data := 0.U
+      a.intra.data.rx.i.valid := false.B
+      a.intra.data.rx.q.valid := false.B
+      a.intra.tuning.trim.g1 := 0.U
+    }
+
+    if (system.analog_bm_clock_pin != null) {
+      system.analog_bm_clock_pin := false.B.asClock
+    }
+  }
+```
+
+7. Add this line to your DigitalTop
+``` scala
+  with baseband.CanHavePeripheryBasebandModem // Enables optionally adding the BasebandModem periphery
+```
 
