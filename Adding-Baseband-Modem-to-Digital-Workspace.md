@@ -1,7 +1,7 @@
 Here are the steps to adding the baseband modem to the digital workspace. 
 
 
-1. Copy generators/baseband into your repo
+1. Copy generators/baseband and generators/dma into your repo
 
 <img width="217" alt="Screenshot 2025-06-06 at 2 28 00 PM" src="https://github.com/user-attachments/assets/c973878f-4d1e-4340-8d67-ba45cae17d41" />
 
@@ -115,5 +115,34 @@ new baseband.WithBasebandModem() ++
 7. Add this line to your DigitalTop
 ``` scala
   with baseband.CanHavePeripheryBasebandModem // Enables optionally adding the BasebandModem periphery
+```
+
+8. Make sure you have this in your build.sbt file
+``` scala
+lazy val chipyard = (project in file("generators/chipyard"))
+  .dependsOn(testchipip, rocketchip, boom, rocketchip_blocks, rocketchip_inclusive_cache,
+    dsptools, rocket_dsp_utils,
+    gemmini, icenet, tracegen, cva6, nvdla, sodor, ibex, fft_generator,
+    constellation, mempress, barf, shuttle, caliptra_aes, rerocc,
+    compressacc, saturn, dma, baseband, ara, firrtl2_bridge, vexiiriscv)
+  .settings(libraryDependencies ++= rocketLibDeps.value)
+  .settings(
+    libraryDependencies ++= Seq(
+      "org.reflections" % "reflections" % "0.10.2"
+    )
+  )
+
+
+lazy val dma = (project in file("generators/dma"))
+  .dependsOn(rocketchip)
+  .settings(libraryDependencies ++= rocketLibDeps.value)
+  .settings(commonSettings)
+
+
+lazy val baseband = (project in file("generators/baseband"))
+  .dependsOn(dma, fixedpoint)
+  .settings(chiselSettings)
+  .settings(commonSettings)
+
 ```
 
